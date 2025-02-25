@@ -1,0 +1,71 @@
+Step 1: Add the Velero Helm Repository
+    helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts
+    helm repo update
+
+Step 2: Create Velero Credentials File velero-credentials.txt
+    [default]
+    aws_access_key_id=<YOUR_ACCESS_KEY>
+    aws_secret_access_key=<YOUR_SECRET_KEY>
+
+Step 4: Install Velero Using Helm
+    helm install velero vmware-tanzu/velero \
+      --namespace velero --create-namespace \
+      --set credentials.secretContents.cloud=velero-credentials.txt \
+      --set configuration.provider=aws \
+      --set configuration.backupStorageLocation.name=hetzner \
+      --set configuration.backupStorageLocation.bucket=agrone-backups \
+      --set configuration.backupStorageLocation.config.region=us-east-1 \
+      --set configuration.backupStorageLocation.config.s3ForcePathStyle=true \
+      --set configuration.backupStorageLocation.config.s3Url=https://fsn1.your-objectstorage.com \
+      --set configuration.volumeSnapshotLocation.name=default \
+      --set configuration.volumeSnapshotLocation.config.region=us-east-1 \
+      --set image.repository=velero/velero \
+      --set image.tag=v1.12.0
+
+Step 7: Set Up Scheduled Backups (Optional)
+    To schedule daily backups of all namespaces:
+    velero create schedule daily-backup \
+      --schedule="0 2 * * *" \
+      --include-namespaces=* \
+      --ttl 168h
+Step 8: Restore From Backup
+    velero restore create --from-backup test-backup
+
+helm install velero vmware-tanzu/velero \
+--namespace velero \
+--create-namespace \
+--set-file credentials.secretContents.cloud=velero-credentials.txt \
+--set configuration.backupStorageLocation[0].name=hetzner \
+--set configuration.backupStorageLocation[0].provider=aws \
+--set configuration.backupStorageLocation[0].bucket=agrone-backups  \
+--set configuration.backupStorageLocation[0].config.region=us-east-1\
+--set configuration.volumeSnapshotLocation[0].name=default \
+--set configuration.volumeSnapshotLocation[0].provider=aws \
+--set configuration.volumeSnapshotLocation[0].config.region=us-eats-1 \
+--set initContainers[0].name=velero-plugin-for-aws \
+--set initContainers[0].image=velero/velero-plugin-for-aws:1.11.1 \
+--set initContainers[0].volumeMounts[0].mountPath=/target \
+--set initContainers[0].volumeMounts[0].name=plugins
+
+helm install velero vmware-tanzu/velero \
+  --namespace velero --create-namespace \
+  --set credentials.secretContents.cloud=velero-credentials.txt\
+  --set configuration.provider=aws \
+  --set-json configuration.backupStorageLocation='[{"name":"hetzner","bucket":"agrone-backups","config":{"region":"us-east-1","s3ForcePathStyle":"true","s3Url":"https://fsn1.your-objectstorage.com"}}]' \
+  --set-json configuration.volumeSnapshotLocation='[{"name":"default","config":{"region":"us-east-1"}}]' \
+  --set image.repository=velero/velero
+
+
+velero install \
+    --provider aws \
+    --plugins velero/velero-plugin-for-aws:v1.2.1 \
+    --features=EnableCSI \
+    --bucket velero \
+    --secret-file ./credentials-velero.txt \
+    --backup-location-config region=minio,s3ForcePathStyle="true",s3Url=https://fsn1.your-objectstorage.com \
+    --use-node-agent \
+    --use-volume-snapshots=true
+
+velero install     --provider aws     --plugins velero/velero-plugin-for-aws:v1.11.1     --features=EnableCSI     --bucket agrone-backups     --secret-file ./velero-credentials.txt     --backup-location-config region=minio ,s3ForcePathStyle="true",s3Url=https://fsn1.your-objectstorage.com     --use-node-agent     --use-volume-snapshots=true
+
+
