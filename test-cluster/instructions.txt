@@ -1,0 +1,29 @@
+Velero releases can be found here: https://github.com/vmware-tanzu/velero/releases/
+
+1: Download velero:
+    - wget https://github.com/vmware-tanzu/velero/releases/download/v1.16.1/velero-v1.16.1-linux-amd64.tar.gz
+
+2: Extract velero archive:
+    - tar -zxvf velero-v1.16.1-linux-amd64.tar.gz
+
+3: Copy Velero files to /usr/local/bin/:
+    - mv velero-v1.16.1-linux-amd64/velero /usr/local/bin/
+
+4: Check velero version:
+    - velero version
+
+5: Create velero credentials file (looks like this):
+    [default]
+    aws_access_key_id=<AWS_ACCESS_KEY_ID>
+    aws_secret_access_key=<AWS_SECRET_ACCESS_KEY>
+
+6: Install velero:
+    velero install \
+    --use-node-agent \
+    --provider aws \
+    --plugins velero/velero-plugin-for-aws:v1.12.1 \
+    --bucket agrone-backups \
+    --secret-file ./velero_credentials.txt \
+    --use-volume-snapshots=false \
+    --features=EnableCSI \
+    --backup-location-config region=minio,s3ForcePathStyle="true",s3Url=https://fsn1.your-objectstorage.com
