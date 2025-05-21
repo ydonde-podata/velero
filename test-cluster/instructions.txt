@@ -27,3 +27,12 @@ Velero releases can be found here: https://github.com/vmware-tanzu/velero/releas
   --use-volume-snapshots=false \
   --features=EnableCSI \
   --backup-location-config region=minio,s3ForcePathStyle="true",s3Url=https://hel1.your-objectstorage.com
+
+7: Create Schrduled backup:
+    velero schedule create <backup name> \
+  --schedule="0 2 * * *" \
+  --include-namespaces <your-namespace> \
+  --include-resources='*' \
+  --snapshot-volumes \
+  --ttl 720h0m0s
+
