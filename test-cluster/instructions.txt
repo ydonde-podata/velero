@@ -19,11 +19,11 @@ Velero releases can be found here: https://github.com/vmware-tanzu/velero/releas
 
 6: Install velero:
     velero install \
-    --use-node-agent \
-    --provider aws \
-    --plugins velero/velero-plugin-for-aws:v1.12.1 \
-    --bucket agrone-backups \
-    --secret-file ./velero_credentials.txt \
-    --use-volume-snapshots=false \
-    --features=EnableCSI \
-    --backup-location-config region=minio,s3ForcePathStyle="true",s3Url=https://fsn1.your-objectstorage.com
+  --use-node-agent \
+  --provider aws \
+  --plugins velero/velero-plugin-for-aws:v1.12.1 \
+  --bucket agrone-test-velero \
+  --secret-file ./velero_credentials.txt \
+  --use-volume-snapshots=false \
+  --features=EnableCSI \
+  --backup-location-config region=minio,s3ForcePathStyle="true",s3Url=https://hel1.your-objectstorage.com
